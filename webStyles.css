@@ -35,11 +35,13 @@ body {
 .side-by-side h2 {
   margin: 0 0 6px;
   font-weight: 700;
+  text-align: right;
 }
 
 .side-by-side p {
   margin: 0 0 10px;
   line-height: 1.5;
+  text-align: right;
 }
 
 mark {
@@ -55,7 +57,7 @@ mark {
   }
 
   .side-by-side img.img-termux {
-    width: 150px;
+    width: 200px;
   }
 }
 
