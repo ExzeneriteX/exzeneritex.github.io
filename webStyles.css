@@ -20,7 +20,7 @@ body {
 }
 
 .side-by-side img {
-  width: 160px;
+  width: 321px;
   height: auto;
   flex-shrink: 0;
   object-fit: cover;
