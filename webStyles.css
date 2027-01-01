@@ -4,7 +4,8 @@ body {
   max-width: 680px;
   margin: 0 auto;
   padding: 24px 16px;
-  text-align: center; 
+  text-align: center;
+  font-family: "Tektur";
 }
 h1, h2, h3, h4, h5, h6 {
   color: #2c1b2e;
