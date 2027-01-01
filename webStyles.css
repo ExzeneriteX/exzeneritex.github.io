@@ -66,7 +66,7 @@ mark {
 
 @media (min-width: 641px) {
   .side-by-side img {
-    width: 320px;
+    width: 200px;
   }
 
   .side-by-side img.img-termux {
