@@ -12,9 +12,6 @@ h1, h2, h3, h4, h5, h6 {
 h1 {
   font-size: 3.4rem;
   margin: 0 0 12px;
-  background-color: #f2b63d;
-  border: 10px solid #d46e33;
-  border-radius: 12px;
 }
 
 h3 {
