@@ -19,6 +19,12 @@ body {
   margin: 0 auto 40px;
 }
 
+.side-by-side > div {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
 .side-by-side img {
   width: 240px;
   max-width: 100%;
