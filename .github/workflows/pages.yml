@@ -1,1 +1,42 @@
+name: Deploy static site to GitHub Pages
 
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Prepare site with commit-hash CSS version
+        run: |
+          mkdir -p site
+          cp index.html webStyles.css script.js site/
+          sed -i "s/href=\"webStyles.css[^\"]*\"/href=\"webStyles.css?v=${GITHUB_SHA::7}\"/g" site/index.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
