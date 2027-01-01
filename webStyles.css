@@ -66,11 +66,11 @@ mark {
 
 @media (min-width: 641px) {
   .side-by-side img {
-    width: 200px;
+    width: 320px;
   }
 
   .side-by-side img.img-termux {
-    width: 300px;
+    width: 230px;
   }
 }
 
