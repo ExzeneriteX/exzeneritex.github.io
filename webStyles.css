@@ -2,17 +2,17 @@ body {
   max-width: 680px;
   margin: 0 auto;
   padding: 24px 16px;
+  text-align: center; 
   font-family: system-ui, -apple-system, sans-serif;
 }
 
 h1 {
   font-size: 3.4rem;
-  text-align: center;
   margin: 0 0 12px;
 }
 
 h3 {
-  font-size: 1.05rem;
+  font-size: 2.7rem;
   line-height: 1.6;
   font-weight: 400;
 }
