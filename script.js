@@ -56,7 +56,7 @@ window.addEventListener("DOMContentLoaded", () => {
     
     document.querySelectorAll(".snippets-wrap img").forEach((img) => {
       const deg = (Math.random() * 30 - 15).toFixed(2);
-      img.style.transform = `rotate(${deg}deg)`;
+      img.style.transform = `rotate(${deg*50}deg)`;
     }); 
 
     const rect = img.getBoundingClientRect();
