@@ -123,6 +123,10 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
+a {
+  color: #facc15;
+}
+
 @media (min-width: 641px) {
   .side-by-side {
     gap: 24px;
