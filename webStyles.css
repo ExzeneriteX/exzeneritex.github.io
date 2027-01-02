@@ -148,6 +148,14 @@ a {
   color: #facc15;
 }
 
+hr {
+  width: min(960px, 100% - 40px);
+  height: 2px;
+  margin: 20px auto;
+  border: 0;
+  background: rgba(255, 255, 255, 0.35);
+}
+
 @media (min-width: 641px) {
   .side-by-side {
     gap: 24px;
