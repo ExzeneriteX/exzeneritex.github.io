@@ -90,6 +90,12 @@ window.addEventListener("DOMContentLoaded", () => {
     const mesh = new THREE.Mesh(geo, materials);
     mesh.rotation.x = isWide ? 0.24 : 0.24;
     mesh.rotation.y = isWide ? 0.6 : 0.42;
+
+    const edges = new THREE.EdgesGeometry(geo);
+    const strokeMat = new THREE.LineBasicMaterial({ color: 0xffffff });
+    const outline = new THREE.LineSegments(edges, strokeMat);
+    mesh.add(outline);
+
     scene.add(mesh);
 
     const canvas = renderer.domElement;
