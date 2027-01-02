@@ -54,9 +54,9 @@ window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("img").forEach((img) => {
     if (snippetWrap && snippetWrap.contains(img)) return;
     
-    document.querySelectorAll(".showcasewrap img").forEach((img) => {
+    document.querySelectorAll(".snippets-wrap img").forEach((img) => {
       const deg = (Math.random() * 30 - 15).toFixed(2);
-      img.style.transform = `rotate(${deg * 30}deg)`;
+      img.style.transform = `rotate(${deg}deg)`;
     }); 
 
     const rect = img.getBoundingClientRect();
