@@ -20,10 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const wrap = document.createElement("span");
     wrap.className = "img-cart";
     if (img.classList.contains("img-termux")) {
+      wrap.classList.add("img-cart--termux");
       wrap.style.setProperty("--depth", "12px");
     }
     img.replaceWith(wrap);
     wrap.appendChild(img);
   });
 });
-
