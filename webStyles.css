@@ -14,7 +14,7 @@ html {
 
 body {
   margin: 0;
-  padding: 32px 20px;
+  padding: 32px 0;
   font-family: "Tektur", sans-serif;
   font-variation-settings: "wdth" 75;
   background: #141414;
@@ -24,14 +24,17 @@ body {
 .mainheader {
   font-size: clamp(1.8rem, 6vw, 3.6rem);
   text-align: center;
+  padding: 0 20px;
 }
 
 .side-by-side {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  max-width: 960px;
-  margin: 0 auto 32px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 24px max(20px, calc((100% - 960px) / 2));
+  background: #1f1f1f;
 }
 
 .side-by-side > div {
@@ -40,9 +43,8 @@ body {
   text-align: right;
 }
 
-.side-by-side img,
-.side-by-side img.img-termux {
-  width: clamp(96px, 28vw, 150px);
+.side-by-side img {
+  width: clamp(140px, 38vw, 220px);
   height: auto;
   flex-shrink: 0;
   object-fit: cover;
@@ -51,6 +53,7 @@ body {
 }
 
 .side-by-side img.img-termux {
+  width: clamp(96px, 28vw, 150px);
   border-radius: 0;
   box-shadow: none;
   filter:
@@ -83,7 +86,7 @@ mark {
 @media (min-width: 641px) {
   .side-by-side {
     gap: 24px;
-    margin-bottom: 40px;
+    margin-bottom: 24px;
   }
 
   .side-by-side img {
