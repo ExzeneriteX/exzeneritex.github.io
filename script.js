@@ -49,7 +49,11 @@ function updateOuterStroke(glCanvas, strokeCanvas, maskCanvas, strokePx = 6) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  const snippetWrap = document.querySelector(".snippets-wrap");
+
   document.querySelectorAll("img").forEach((img) => {
+    if (snippetWrap && snippetWrap.contains(img)) return;
+
     const rect = img.getBoundingClientRect();
     const isTermux = img.classList.contains("img-termux");
     const isCube = img.classList.contains("box3d-cube");
