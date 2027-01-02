@@ -98,6 +98,7 @@ window.addEventListener("load", () => {
     canvas.style.overflow = "visible";
     canvas.style.cursor = "default";
     canvas.style.touchAction = "auto";
+    canvas.style.pointerEvents = "none";
 
     img.replaceWith(canvas);
     renderer.render(scene, camera);
