@@ -144,6 +144,23 @@ mark {
   line-height: 1.45;
 }
 
+.showcaselist .snippets-wrap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 960px;
+  margin: 16px auto;
+}
+
+.showcaselist .snippets-wrap img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 a {
   color: #facc15;
 }
@@ -154,6 +171,12 @@ hr {
   margin: 20px auto;
   border: 0;
   background: rgba(255, 255, 255, 0.35);
+}
+
+@media (max-width: 600px) {
+  .showcaselist .snippets-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 641px) {
