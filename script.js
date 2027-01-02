@@ -17,39 +17,25 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-function drawOuterStroke(glCanvas, strokePx = 6) {
+function updateOuterStroke(glCanvas, strokeCanvas, maskCanvas, strokePx = 6) {
   const w = glCanvas.width;
   const h = glCanvas.height;
-
-  const wrapper = document.createElement("div");
-  wrapper.style.position = "relative";
-  wrapper.style.display = "inline-block";
-  wrapper.style.width = glCanvas.style.width;
-  wrapper.style.maxWidth = glCanvas.style.maxWidth;
-  wrapper.style.height = "auto";
-  wrapper.style.flexShrink = "0";
-  wrapper.style.pointerEvents = "none";
-
-  const strokeCanvas = document.createElement("canvas");
   strokeCanvas.width = w;
   strokeCanvas.height = h;
-  strokeCanvas.style.display = "block";
-  strokeCanvas.style.width = "100%";
-  strokeCanvas.style.height = "auto";
-
-  const sctx = strokeCanvas.getContext("2d");
-
-  // Silhouette mask (solid white where the 3D box exists)
-  const maskCanvas = document.createElement("canvas");
   maskCanvas.width = w;
   maskCanvas.height = h;
+
   const mctx = maskCanvas.getContext("2d");
+  mctx.clearRect(0, 0, w, h);
+  mctx.globalCompositeOperation = "source-over";
   mctx.drawImage(glCanvas, 0, 0);
   mctx.globalCompositeOperation = "source-in";
   mctx.fillStyle = "#ffffff";
   mctx.fillRect(0, 0, w, h);
 
-  // Stamp solid white silhouette around the perimeter (no blur/gradient)
+  const sctx = strokeCanvas.getContext("2d");
+  sctx.clearRect(0, 0, w, h);
+  sctx.globalCompositeOperation = "source-over";
   const steps = 24;
   for (let r = 1; r <= strokePx; r++) {
     for (let i = 0; i < steps; i++) {
@@ -57,19 +43,9 @@ function drawOuterStroke(glCanvas, strokePx = 6) {
       sctx.drawImage(maskCanvas, Math.cos(a) * r, Math.sin(a) * r);
     }
   }
-
-  // Punch out the interior so only the outer stroke remains
   sctx.globalCompositeOperation = "destination-out";
   sctx.drawImage(maskCanvas, 0, 0);
-
-  glCanvas.style.position = "absolute";
-  glCanvas.style.inset = "0";
-  glCanvas.style.width = "100%";
-  glCanvas.style.height = "100%";
-
-  wrapper.appendChild(strokeCanvas);
-  wrapper.appendChild(glCanvas);
-  return wrapper;
+  sctx.globalCompositeOperation = "source-over";
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -122,31 +98,54 @@ window.addEventListener("DOMContentLoaded", () => {
     fillLight.position.set(-2, -1, 2);
     scene.add(fillLight);
 
-    const loader = new THREE.TextureLoader();
-    loader.setCrossOrigin("anonymous");
-
     const canvas = renderer.domElement;
+    const cssW = `${isWide ? Math.min(cw, 208) : cw}px`;
+    const cssMaxW = isWide ? "43vw" : "100%";
+
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "relative";
+    wrapper.style.display = "inline-block";
+    wrapper.style.width = cssW;
+    wrapper.style.maxWidth = cssMaxW;
+    wrapper.style.height = "auto";
+    wrapper.style.flexShrink = "0";
+    wrapper.style.pointerEvents = "none";
+
+    const strokeCanvas = document.createElement("canvas");
+    strokeCanvas.style.display = "block";
+    strokeCanvas.style.width = "100%";
+    strokeCanvas.style.height = "auto";
+    strokeCanvas.style.position = "relative";
+    strokeCanvas.style.zIndex = "1";
+
+    const maskCanvas = document.createElement("canvas");
+
     canvas.style.display = "block";
-    canvas.style.flexShrink = "0";
-    canvas.style.width = `${isWide ? Math.min(cw, 208) : cw}px`;
-    canvas.style.maxWidth = isWide ? "43vw" : "100%";
-    canvas.style.height = "auto";
+    canvas.style.position = "absolute";
+    canvas.style.inset = "0";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.zIndex = "2";
     canvas.style.overflow = "visible";
     canvas.style.cursor = "default";
     canvas.style.touchAction = "auto";
     canvas.style.pointerEvents = "none";
 
-    const strokePx = isWide ? 6 : 8;
-    const host = drawOuterStroke(canvas, strokePx);
+    wrapper.appendChild(strokeCanvas);
+    wrapper.appendChild(canvas);
 
+    const strokePx = isWide ? 6 : 8;
     const renderWithStroke = () => {
       renderer.render(scene, camera);
-      const nextHost = drawOuterStroke(canvas, strokePx);
-      host.replaceWith(nextHost);
+      updateOuterStroke(canvas, strokeCanvas, maskCanvas, strokePx);
     };
 
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
     const texture = loader.load(img.src, () => {
       texture.needsUpdate = true;
+      frontMat.map = texture;
+      frontMat.needsUpdate = true;
       renderWithStroke();
     });
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -172,7 +171,7 @@ window.addEventListener("DOMContentLoaded", () => {
     mesh.rotation.y = isWide ? 0.6 : 0.42;
     scene.add(mesh);
 
-    img.replaceWith(host);
+    img.replaceWith(wrapper);
     requestAnimationFrame(renderWithStroke);
   });
 });
