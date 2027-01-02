@@ -86,7 +86,7 @@ window.addEventListener("load", () => {
     const geo = new THREE.BoxGeometry(w, h, depth);
     const mesh = new THREE.Mesh(geo, materials);
     mesh.rotation.x = isWide ? 0.24: 0.24;
-    mesh.rotation.y = isWide ? 0.85: 0.42;
+    mesh.rotation.y = isWide ? 1.1: 0.42;
     scene.add(mesh);
 
     const canvas = renderer.domElement;
