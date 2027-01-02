@@ -13,3 +13,17 @@ const timeEl = document.getElementById("live-time");
 
   updateClock();
   setInterval(updateClock, 1000);
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("img").forEach((img) => {
+    if (img.closest(".img-cart")) return;
+    const wrap = document.createElement("span");
+    wrap.className = "img-cart";
+    if (img.classList.contains("img-termux")) {
+      wrap.style.setProperty("--depth", "12px");
+    }
+    img.replaceWith(wrap);
+    wrap.appendChild(img);
+  });
+});
+
