@@ -17,6 +17,61 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
+function drawOuterStroke(glCanvas, strokePx = 6) {
+  const w = glCanvas.width;
+  const h = glCanvas.height;
+
+  const wrapper = document.createElement("div");
+  wrapper.style.position = "relative";
+  wrapper.style.display = "inline-block";
+  wrapper.style.width = glCanvas.style.width;
+  wrapper.style.maxWidth = glCanvas.style.maxWidth;
+  wrapper.style.height = "auto";
+  wrapper.style.flexShrink = "0";
+  wrapper.style.pointerEvents = "none";
+
+  const strokeCanvas = document.createElement("canvas");
+  strokeCanvas.width = w;
+  strokeCanvas.height = h;
+  strokeCanvas.style.display = "block";
+  strokeCanvas.style.width = "100%";
+  strokeCanvas.style.height = "auto";
+
+  const sctx = strokeCanvas.getContext("2d");
+
+  // Silhouette mask (solid white where the 3D box exists)
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = w;
+  maskCanvas.height = h;
+  const mctx = maskCanvas.getContext("2d");
+  mctx.drawImage(glCanvas, 0, 0);
+  mctx.globalCompositeOperation = "source-in";
+  mctx.fillStyle = "#ffffff";
+  mctx.fillRect(0, 0, w, h);
+
+  // Stamp solid white silhouette around the perimeter (no blur/gradient)
+  const steps = 24;
+  for (let r = 1; r <= strokePx; r++) {
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      sctx.drawImage(maskCanvas, Math.cos(a) * r, Math.sin(a) * r);
+    }
+  }
+
+  // Punch out the interior so only the outer stroke remains
+  sctx.globalCompositeOperation = "destination-out";
+  sctx.drawImage(maskCanvas, 0, 0);
+
+  glCanvas.style.position = "absolute";
+  glCanvas.style.inset = "0";
+  glCanvas.style.width = "100%";
+  glCanvas.style.height = "100%";
+
+  wrapper.appendChild(strokeCanvas);
+  wrapper.appendChild(glCanvas);
+  return wrapper;
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("img").forEach((img) => {
     const rect = img.getBoundingClientRect();
@@ -31,12 +86,16 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const aspect = w / h;
     const isWide = aspect > 1.4;
-    const padX = isWide ? 1.55 : 1.65;
-    const padY = isWide ? 1.95 : 1.65;
+    const padX = isWide ? 1.65 : 1.75;
+    const padY = isWide ? 2.05 : 1.75;
     const cw = Math.round(w * padX);
     const ch = Math.round(h * padY);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      preserveDrawingBuffer: true
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(cw, ch, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -65,9 +124,30 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
+
+    const canvas = renderer.domElement;
+    canvas.style.display = "block";
+    canvas.style.flexShrink = "0";
+    canvas.style.width = `${isWide ? Math.min(cw, 208) : cw}px`;
+    canvas.style.maxWidth = isWide ? "43vw" : "100%";
+    canvas.style.height = "auto";
+    canvas.style.overflow = "visible";
+    canvas.style.cursor = "default";
+    canvas.style.touchAction = "auto";
+    canvas.style.pointerEvents = "none";
+
+    const strokePx = isWide ? 6 : 8;
+    const host = drawOuterStroke(canvas, strokePx);
+
+    const renderWithStroke = () => {
+      renderer.render(scene, camera);
+      const nextHost = drawOuterStroke(canvas, strokePx);
+      host.replaceWith(nextHost);
+    };
+
     const texture = loader.load(img.src, () => {
       texture.needsUpdate = true;
-      renderer.render(scene, camera);
+      renderWithStroke();
     });
     texture.colorSpace = THREE.SRGBColorSpace;
 
@@ -88,28 +168,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const geo = new THREE.BoxGeometry(w, h, depth);
     const mesh = new THREE.Mesh(geo, materials);
-    mesh.rotation.x = isWide ? 0.24 : 0.24;
+    mesh.rotation.x = 0.24;
     mesh.rotation.y = isWide ? 0.6 : 0.42;
-
-    const edges = new THREE.EdgesGeometry(geo);
-    const strokeMat = new THREE.LineBasicMaterial({ color: 0xffffff });
-    const outline = new THREE.LineSegments(edges, strokeMat);
-    mesh.add(outline);
-
     scene.add(mesh);
 
-    const canvas = renderer.domElement;
-    canvas.style.display = "block";
-    canvas.style.flexShrink = "0";
-    canvas.style.width = `${isWide ? Math.min(cw, 208) : cw}px`;
-    canvas.style.maxWidth = isWide ? "43vw" : "100%";
-    canvas.style.height = "auto";
-    canvas.style.overflow = "visible";
-    canvas.style.cursor = "default";
-    canvas.style.touchAction = "auto";
-    canvas.style.pointerEvents = "none";
-
-    img.replaceWith(canvas);
-    requestAnimationFrame(() => renderer.render(scene, camera));
+    img.replaceWith(host);
+    requestAnimationFrame(renderWithStroke);
   });
 });
