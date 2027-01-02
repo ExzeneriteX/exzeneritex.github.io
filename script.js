@@ -56,7 +56,7 @@ window.addEventListener("DOMContentLoaded", () => {
     
     document.querySelectorAll(".showcasewrap img").forEach((img) => {
       const deg = (Math.random() * 30 - 15).toFixed(2);
-      img.style.transform = `rotate(${deg*3}deg)`;
+      img.style.transform = `rotate(${deg * 30}deg)`;
     }); 
 
     const rect = img.getBoundingClientRect();
