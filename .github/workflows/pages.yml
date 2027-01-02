@@ -23,11 +23,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Prepare site with commit-hash CSS version
+      - name: Prepare site with commit-hash versions
         run: |
           mkdir -p site
           cp index.html webStyles.css script.js site/
-          sed -i "s/href=\"webStyles.css[^\"]*\"/href=\"webStyles.css?v=${GITHUB_SHA::7}\"/g" site/index.html
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s|(href=\"webStyles\.css)([^\"]*\")|\1?v=${v}\"|g" site/index.html
+          sed -i -E "s|(src=\"script\.js)([^\"]*\")|\1?v=${v}\"|g" site/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
