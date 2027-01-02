@@ -123,6 +123,27 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
+.showcaselist {
+  text-align: center;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 24px max(20px, calc((100% - 960px) / 2));
+  background: #e34262;
+}
+
+.showcaselist h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.6rem, 6.5vw, 3rem);
+}
+
+.showcaselist h3 {
+  margin: 0 auto 10px;
+  max-width: 68ch;
+  font-size: clamp(0.95rem, 3.2vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
 a {
   color: #facc15;
 }
