@@ -31,8 +31,8 @@ window.addEventListener("load", () => {
 
     const aspect = w / h;
     const isWide = aspect > 1.4;
-    const padX = isWide ? 1.32 : 1.5;
-    const padY = isWide ? 1.65 : 1.5;
+    const padX = isWide ? 1.55 : 1.65;
+    const padY = isWide ? 1.95 : 1.65;
     const cw = Math.round(w * padX);
     const ch = Math.round(h * padY);
 
@@ -49,7 +49,7 @@ window.addEventListener("load", () => {
     const vFov = THREE.MathUtils.degToRad(fov);
     const fitHeight = h / (2 * Math.tan(vFov / 2));
     const fitWidth = w / (2 * Math.tan(vFov / 2) * camera.aspect);
-    const zoom = isWide ? 1.38 : 1.58;
+    const zoom = isWide ? 1.68 : 1.72;
     camera.position.z = Math.max(fitHeight, fitWidth) * zoom;
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x7b68d6, 1.35);
@@ -95,6 +95,7 @@ window.addEventListener("load", () => {
     canvas.style.width = `${isWide ? Math.min(cw, 222) : cw}px`;
     canvas.style.maxWidth = isWide ? "46vw" : "100%";
     canvas.style.height = "auto";
+    canvas.style.overflow = "visible";
 
     img.replaceWith(canvas);
     renderer.render(scene, camera);
