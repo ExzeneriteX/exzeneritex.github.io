@@ -1,4 +1,4 @@
-import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 const timeEl = document.getElementById("live-time");
 const formatter = new Intl.DateTimeFormat("en-GB", {
@@ -17,7 +17,7 @@ function updateClock() {
 updateClock();
 setInterval(updateClock, 1000);
 
-window.addEventListener("load", () => {
+window.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("img").forEach((img) => {
     const rect = img.getBoundingClientRect();
     const isTermux = img.classList.contains("img-termux");
@@ -63,7 +63,10 @@ window.addEventListener("load", () => {
     fillLight.position.set(-2, -1, 2);
     scene.add(fillLight);
 
-    const texture = new THREE.TextureLoader().load(img.src, () => {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
+    const texture = loader.load(img.src, () => {
+      texture.needsUpdate = true;
       renderer.render(scene, camera);
     });
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -85,8 +88,8 @@ window.addEventListener("load", () => {
 
     const geo = new THREE.BoxGeometry(w, h, depth);
     const mesh = new THREE.Mesh(geo, materials);
-    mesh.rotation.x = isWide ? 0.24: 0.24;
-    mesh.rotation.y = isWide ? 0.9: 0.42;
+    mesh.rotation.x = isWide ? 0.24 : 0.24;
+    mesh.rotation.y = isWide ? 0.9 : 0.42;
     scene.add(mesh);
 
     const canvas = renderer.domElement;
@@ -101,6 +104,6 @@ window.addEventListener("load", () => {
     canvas.style.pointerEvents = "none";
 
     img.replaceWith(canvas);
-    renderer.render(scene, camera);
+    requestAnimationFrame(() => renderer.render(scene, camera));
   });
 });
