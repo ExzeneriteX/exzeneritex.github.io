@@ -27,7 +27,7 @@ window.addEventListener("load", () => {
     const baseH = rect.height || (isTermux ? 150 : 120);
     const w = isCube ? Math.max(baseW, baseH) : baseW;
     const h = isCube ? w : baseH;
-    const depth = isCube ? w : Math.min(w, h) * (isTermux ? 0.75 : 0.62);
+    const depth = isCube ? w : Math.min(w, h) * (isTermux ? 0.65 : 0.52);
 
     const aspect = w / h;
     const isWide = aspect > 1.4;
@@ -49,7 +49,7 @@ window.addEventListener("load", () => {
     const vFov = THREE.MathUtils.degToRad(fov);
     const fitHeight = h / (2 * Math.tan(vFov / 2));
     const fitWidth = w / (2 * Math.tan(vFov / 2) * camera.aspect);
-    const zoom = isWide ? 1.68 : 1.72;
+    const zoom = isWide ? 1.78 : 1.72;
     camera.position.z = Math.max(fitHeight, fitWidth) * zoom;
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x7b68d6, 1.35);
@@ -92,42 +92,14 @@ window.addEventListener("load", () => {
     const canvas = renderer.domElement;
     canvas.style.display = "block";
     canvas.style.flexShrink = "0";
-    canvas.style.width = `${isWide ? Math.min(cw, 222) : cw}px`;
-    canvas.style.maxWidth = isWide ? "46vw" : "100%";
+    canvas.style.width = `${isWide ? Math.min(cw, 208) : cw}px`;
+    canvas.style.maxWidth = isWide ? "43vw" : "100%";
     canvas.style.height = "auto";
     canvas.style.overflow = "visible";
+    canvas.style.cursor = "default";
+    canvas.style.touchAction = "auto";
 
     img.replaceWith(canvas);
     renderer.render(scene, camera);
-
-    let dragging = false;
-    let prevX = 0;
-    let prevY = 0;
-
-    const onDown = (e) => {
-      dragging = true;
-      const p = e.touches ? e.touches[0] : e;
-      prevX = p.clientX;
-      prevY = p.clientY;
-    };
-    const onMove = (e) => {
-      if (!dragging) return;
-      const p = e.touches ? e.touches[0] : e;
-      mesh.rotation.y += (p.clientX - prevX) * 0.015;
-      mesh.rotation.x += (p.clientY - prevY) * 0.015;
-      prevX = p.clientX;
-      prevY = p.clientY;
-      renderer.render(scene, camera);
-    };
-    const onUp = () => {
-      dragging = false;
-    };
-
-    canvas.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    canvas.addEventListener("touchstart", onDown, { passive: true });
-    window.addEventListener("touchmove", onMove, { passive: true });
-    window.addEventListener("touchend", onUp);
   });
 });
