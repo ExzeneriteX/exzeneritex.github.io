@@ -110,6 +110,58 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
+.img-cart {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  --depth: 16px;
+  margin-top: var(--depth);
+  margin-left: var(--depth);
+  transform: perspective(700px) rotateY(8deg) rotateX(3deg);
+  transform-style: preserve-3d;
+}
+
+.img-cart > img {
+  display: block;
+  width: 220px;
+  height: auto;
+  border: 2px solid #140c18;
+  border-radius: 4px;
+}
+
+.img-cart::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--depth);
+  background: #7b68d6;
+  border: 2px solid #140c18;
+  border-bottom: none;
+  transform-origin: bottom left;
+  transform: skewX(-52deg);
+}
+
+.img-cart::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--depth);
+  background: #352447;
+  border: 2px solid #140c18;
+  border-right: none;
+  transform-origin: top right;
+  transform: skewY(-38deg);
+}
+
+.side-by-side .img-cart {
+  max-width: 100%;
+}
+
+
 @media (min-width: 641px) {
   .side-by-side {
     gap: 24px;
