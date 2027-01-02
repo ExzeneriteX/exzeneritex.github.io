@@ -49,7 +49,7 @@ window.addEventListener("load", () => {
     const vFov = THREE.MathUtils.degToRad(fov);
     const fitHeight = h / (2 * Math.tan(vFov / 2));
     const fitWidth = w / (2 * Math.tan(vFov / 2) * camera.aspect);
-    const zoom = isWide ? 1 : 1.72;
+    const zoom = isWide ? 1.2 : 1.72;
     camera.position.z = Math.max(fitHeight, fitWidth) * zoom;
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x7b68d6, 1.35);
