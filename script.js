@@ -20,57 +20,77 @@ setInterval(updateClock, 1000);
 window.addEventListener("load", () => {
   document.querySelectorAll("img").forEach((img) => {
     const rect = img.getBoundingClientRect();
-    const w = rect.width || 180;
-    const h = rect.height || 180;
     const isTermux = img.classList.contains("img-termux");
+    const isCube = img.classList.contains("box3d-cube");
 
-    const depth = isTermux ? Math.min(w, h) * 0.35 : Math.min(w, h) * 0.25;
+    const baseW = rect.width || (isTermux ? 150 : 220);
+    const baseH = rect.height || (isTermux ? 150 : 120);
+    const w = isCube ? Math.max(baseW, baseH) : baseW;
+    const h = isCube ? w : baseH;
+    const depth = isCube ? w : Math.min(w, h) * (isTermux ? 0.75 : 0.62);
 
-    const pad = 1.45;
-    const cw = Math.round(w * pad);
-    const ch = Math.round(h * pad);
+    const aspect = w / h;
+    const padX = aspect > 1.4 ? 1.38 : 1.58;
+    const padY = aspect > 1.4 ? 1.72 : 1.58;
+    const cw = Math.round(w * padX);
+    const ch = Math.round(h * padY);
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(cw, ch);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(cw, ch, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(35, cw / ch, 0.1, 1000);
-    camera.position.z = Math.max(w, h) * 2.2;
+    const fov = 35;
+    const camera = new THREE.PerspectiveCamera(fov, cw / ch, 0.1, 2000);
 
-    const light = new THREE.DirectionalLight(0xffffff, 1.2);
-    light.position.set(1, 1.5, 2);
-    scene.add(light);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const vFov = THREE.MathUtils.degToRad(fov);
+    const fitHeight = h / (2 * Math.tan(vFov / 2));
+    const fitWidth = w / (2 * Math.tan(vFov / 2) * camera.aspect);
+    camera.position.z = Math.max(fitHeight, fitWidth) * 1.62;
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x7b68d6, 1.35);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    keyLight.position.set(1.5, 2.5, 3);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd8c8ff, 0.7);
+    fillLight.position.set(-2, -1, 2);
+    scene.add(fillLight);
 
     const texture = new THREE.TextureLoader().load(img.src, () => {
       renderer.render(scene, camera);
     });
     texture.colorSpace = THREE.SRGBColorSpace;
 
-    const sideMat = new THREE.MeshStandardMaterial({ color: 0x352447, roughness: 0.7 });
-    const topMat = new THREE.MeshStandardMaterial({ color: 0x7b68d6, roughness: 0.6 });
+    const sideMat = new THREE.MeshStandardMaterial({
+      color: 0x5c3d7a,
+      roughness: 0.55,
+      metalness: 0.05
+    });
+    const topMat = new THREE.MeshStandardMaterial({
+      color: 0x9b87f5,
+      roughness: 0.45,
+      metalness: 0.05
+    });
     const frontMat = new THREE.MeshBasicMaterial({ map: texture });
-    const backMat = new THREE.MeshStandardMaterial({ color: 0x2c1b2e });
+    const backMat = new THREE.MeshStandardMaterial({ color: 0x4b3b9c });
 
-    const materials = [
-      sideMat,
-      sideMat,
-      topMat,
-      topMat,
-      frontMat,
-      backMat
-    ];
+    const materials = [sideMat, sideMat, topMat, topMat, frontMat, backMat];
 
     const geo = new THREE.BoxGeometry(w, h, depth);
     const mesh = new THREE.Mesh(geo, materials);
-    mesh.rotation.x = 0.22;
-    mesh.rotation.y = 0.35;
+    mesh.rotation.x = 0.24;
+    mesh.rotation.y = 0.42;
     scene.add(mesh);
 
     const canvas = renderer.domElement;
     canvas.style.display = "block";
     canvas.style.flexShrink = "0";
+    canvas.style.width = `${cw}px`;
     canvas.style.maxWidth = "100%";
     canvas.style.height = "auto";
 
