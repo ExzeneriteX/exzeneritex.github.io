@@ -53,6 +53,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("img").forEach((img) => {
     if (snippetWrap && snippetWrap.contains(img)) return;
+    
+    document.querySelectorAll(".showcasewrap img").forEach((img) => {
+      const deg = (Math.random() * 30 - 15).toFixed(2);
+      img.style.transform = `rotate(${deg}deg)`;
+    }); 
 
     const rect = img.getBoundingClientRect();
     const isTermux = img.classList.contains("img-termux");
